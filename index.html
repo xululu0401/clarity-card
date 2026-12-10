@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>清晰度卡 - 照片打印质量计算器</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      overflow: hidden;
+    }
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 32px 24px;
+      text-align: center;
+    }
+    .header h1 { font-size: 32px; margin-bottom: 8px; }
+    .header p { opacity: 0.9; font-size: 16px; }
+    .content { padding: 24px; }
+    .section { margin-bottom: 24px; }
+    .section-title { 
+      font-size: 18px; 
+      font-weight: 600; 
+      margin-bottom: 12px; 
+      color: #1f2937;
+      display: flex;
+      align-items: center;
+    }
+    .section-title::before {
+      content: '';
+      width: 4px;
+      height: 20px;
+      background: #667eea;
+      margin-right: 8px;
+      border-radius: 2px;
+    }
+    .input-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+    }
+    .field label {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    .field input, .field select {
+      padding: 10px 12px;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 15px;
+      transition: all 0.2s;
+    }
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    .field input::placeholder {
+      color: #9ca3af;
+    }
+    .radio-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .radio-option {
+      flex: 1;
+      min-width: 120px;
+    }
+    .radio-option input[type="radio"] {
+      display: none;
+    }
+    .radio-option label {
+      display: block;
+      padding: 10px 16px;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .radio-option input[type="radio"]:checked + label {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+    .result-card {
+      background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 16px;
+    }
+    .dpi-display {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .dpi-item {
+      background: white;
+      padding: 16px;
+      border-radius: 8px;
+      text-align: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .dpi-label {
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 6px;
+    }
+    .dpi-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: #1f2937;
+    }
+    .dpi-unit {
+      font-size: 14px;
+      color: #9ca3af;
+      margin-left: 4px;
+    }
+    .quality-banner {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-left: 6px solid #667eea;
+    }
+    .quality-level {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .quality-description {
+      color: #6b7280;
+      margin-bottom: 4px;
+    }
+    .quality-recommendation {
+      color: #374151;
+      font-weight: 500;
+    }
+    .recommendations-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .recommendations-table th {
+      background: #f9fafb;
+      padding: 12px;
+      text-align: left;
+      font-size: 13px;
+      color: #6b7280;
+      font-weight: 600;
+    }
+    .recommendations-table td {
+      padding: 12px;
+      border-top: 1px solid #f3f4f6;
+      font-size: 14px;
+    }
+    .recommendations-table tr:hover {
+      background: #f9fafb;
+    }
+    .info-box {
+      background: #fef3c7;
+      border-left: 4px solid #f59e0b;
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin-top: 16px;
+      font-size: 14px;
+      color: #78350f;
+    }
+    .info-box strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+    .btn-primary:hover {
+      background: #5a67d8;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    .btn-secondary {
+      background: white;
+      color: #374151;
+      border: 2px solid #e5e7eb;
+    }
+    .btn-secondary:hover {
+      border-color: #667eea;
+      color: #667eea;
+    }
+    .error-message {
+      background: #fee2e2;
+      border-left: 4px solid #ef4444;
+      color: #991b1b;
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin: 16px 0;
+      font-size: 14px;
+    }
+    .footer {
+      text-align: center;
+      padding: 20px;
+      color: #9ca3af;
+      font-size: 13px;
+    }
+    @media (max-width: 768px) {
+      .header h1 { font-size: 24px; }
+      .input-group { grid-template-columns: 1fr; }
+      .dpi-display { grid-template-columns: 1fr; }
+      .actions { flex-direction: column; }
+      .btn { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>清晰度卡</h1>
+      <p>照片打印质量计算器 - 基于DPI评估打印效果</p>
+    </div>
+    
+    <div class="content">
+      <!-- Input Section -->
+      <div class="section">
+        <div class="section-title">图片尺寸（像素）</div>
+        <div class="input-group">
+          <div class="field">
+            <label for="imageWidth">宽度</label>
+            <input type="number" id="imageWidth" placeholder="4000" min="10" max="100000">
+          </div>
+          <div class="field">
+            <label for="imageHeight">高度</label>
+            <input type="number" id="imageHeight" placeholder="3000" min="10" max="100000">
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">打印尺寸</div>
+        <div class="input-group">
+          <div class="field">
+            <label for="printWidth">宽度</label>
+            <input type="number" id="printWidth" placeholder="8" min="0.1" max="1000" step="0.1">
+          </div>
+          <div class="field">
+            <label for="printHeight">高度</label>
+            <input type="number" id="printHeight" placeholder="6" min="0.1" max="1000" step="0.1">
+          </div>
+          <div class="field">
+            <label for="unit">单位</label>
+            <select id="unit">
+              <option value="in">英寸 (in)</option>
+              <option value="cm">厘米 (cm)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">观看距离</div>
+        <div class="radio-group">
+          <div class="radio-option">
+            <input type="radio" id="close" name="viewingDistance" value="close" checked>
+            <label for="close">近距离 (&lt;30cm)</label>
+          </div>
+          <div class="radio-option">
+            <input type="radio" id="normal" name="viewingDistance" value="normal">
+            <label for="normal">正常距离 (30-100cm)</label>
+          </div>
+          <div class="radio-option">
+            <input type="radio" id="far" name="viewingDistance" value="far">
+            <label for="far">远距离 (&gt;100cm)</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error Display -->
+      <div id="errorDisplay" class="error-message" style="display: none;"></div>
+
+      <!-- Results Section -->
+      <div id="resultsSection" style="display: none;">
+        <div class="section">
+          <div class="section-title">DPI 计算结果</div>
+          <div class="result-card">
+            <div class="dpi-display">
+              <div class="dpi-item">
+                <div class="dpi-label">宽度 DPI</div>
+                <div class="dpi-value" id="dpiWidth">-</div>
+              </div>
+              <div class="dpi-item">
+                <div class="dpi-label">高度 DPI</div>
+                <div class="dpi-value" id="dpiHeight">-</div>
+              </div>
+              <div class="dpi-item">
+                <div class="dpi-label">有效 DPI</div>
+                <div class="dpi-value" id="effectiveDPI">-</div>
+              </div>
+            </div>
+            
+            <div class="quality-banner" id="qualityBanner">
+              <div class="quality-level" id="qualityLevel">-</div>
+              <div class="quality-description" id="qualityDescription">-</div>
+              <div class="quality-recommendation" id="qualityRecommendation">-</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">推荐打印尺寸</div>
+          <div class="result-card">
+            <table class="recommendations-table">
+              <thead>
+                <tr>
+                  <th>质量等级</th>
+                  <th>最大宽度</th>
+                  <th>最大高度</th>
+                  <th>目标DPI</th>
+                </tr>
+              </thead>
+              <tbody id="recommendationsBody">
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="infoBox" class="info-box" style="display: none;"></div>
+
+        <div class="actions">
+          <button class="btn btn-primary" onclick="exportCSV()">导出 CSV</button>
+          <button class="btn btn-primary" onclick="exportMarkdown()">导出 Markdown</button>
+          <button class="btn btn-primary" onclick="exportPNG()">导出 PNG</button>
+          <button class="btn btn-primary" onclick="exportJSON()">导出 JSON</button>
+          <button class="btn btn-secondary" onclick="saveState()">保存当前</button>
+          <button class="btn btn-secondary" onclick="restoreState()">恢复保存</button>
+          <button class="btn btn-secondary" onclick="loadDefault()">加载示例</button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="footer">
+      <p>清晰度卡 v1.0.0 | 纯前端计算，不上传任何数据</p>
+      <p style="margin-top: 8px; font-size: 12px;">
+        虚构示例数据仅供演示 | DPI阈值为通用参考 | 不替代专业判断
+      </p>
+    </div>
+  </div>
+
+  <script>
+// Core calculation module
+/**
+ * 清晰度卡 - Core calculation module
+ * Photo print quality calculator based on DPI
+ */
+
+const CM_PER_INCH = 2.54;
+
+// Quality thresholds for different viewing distances
+const QUALITY_THRESHOLDS = {
+  close: { // 近距离观看 (<30cm)
+    excellent: 300,
+    good: 200,
+    acceptable: 150,
+    poor: 100
+  },
+  normal: { // 正常距离 (30-100cm)
+    excellent: 200,
+    good: 133,
+    acceptable: 100,
+    poor: 67
+  },
+  far: { // 远距离 (>100cm, poster/billboard)
+    excellent: 150,
+    good: 100,
+    acceptable: 75,
+    poor: 50
+  }
+};
+
+// Common print sizes in inches (width x height)
+const STANDARD_SIZES = [
+  { name: '2寸证件照', width: 1.5, height: 2 },
+  { name: '5寸', width: 5, height: 3.5 },
+  { name: '6寸', width: 6, height: 4 },
+  { name: '7寸', width: 7, height: 5 },
+  { name: '8寸', width: 8, height: 6 },
+  { name: '10寸', width: 10, height: 8 },
+  { name: '12寸', width: 12, height: 10 },
+  { name: 'A6', width: 5.83, height: 4.13 },
+  { name: 'A5', width: 8.27, height: 5.83 },
+  { name: 'A4', width: 11.69, height: 8.27 },
+  { name: 'A3', width: 16.54, height: 11.69 },
+  { name: 'A2', width: 23.39, height: 16.54 }
+];
+
+/**
+ * Convert length between inches and centimeters
+ */
+function convertUnits(value, fromUnit, toUnit) {
+  if (fromUnit === toUnit) return value;
+  if (fromUnit === 'cm' && toUnit === 'in') return value / CM_PER_INCH;
+  if (fromUnit === 'in' && toUnit === 'cm') return value * CM_PER_INCH;
+  throw new Error(`Unsupported unit conversion: ${fromUnit} to ${toUnit}`);
+}
+
+/**
+ * Calculate DPI for given image and print dimensions
+ */
+function calculateDPI(imageWidth, imageHeight, printWidth, printHeight, unit = 'in') {
+  // Convert print dimensions to inches if needed
+  const printWidthInches = unit === 'cm' ? printWidth / CM_PER_INCH : printWidth;
+  const printHeightInches = unit === 'cm' ? printHeight / CM_PER_INCH : printHeight;
+  
+  // Calculate DPI for each dimension
+  const dpiWidth = imageWidth / printWidthInches;
+  const dpiHeight = imageHeight / printHeightInches;
+  
+  // Effective DPI is the minimum (limiting factor)
+  const effectiveDPI = Math.min(dpiWidth, dpiHeight);
+  
+  return {
+    dpiWidth: Math.round(dpiWidth * 10) / 10,
+    dpiHeight: Math.round(dpiHeight * 10) / 10,
+    effectiveDPI: Math.round(effectiveDPI * 10) / 10,
+    printWidthInches,
+    printHeightInches
+  };
+}
+
+/**
+ * Assess print quality based on DPI and viewing distance
+ */
+function assessQuality(dpi, viewingDistance = 'close') {
+  const thresholds = QUALITY_THRESHOLDS[viewingDistance] || QUALITY_THRESHOLDS.close;
+  
+  let rating, level, color, description, recommendation;
+  
+  if (dpi >= thresholds.excellent) {
+    rating = 'excellent';
+    level = '优秀';
+    color = '#10b981'; // green
+    description = '专业印刷品质，可近距离端详';
+    recommendation = '非常适合打印，质量出色';
+  } else if (dpi >= thresholds.good) {
+    rating = 'good';
+    level = '良好';
+    color = '#3b82f6'; // blue
+    description = '日常照片冲印品质';
+    recommendation = '适合打印，质量良好';
+  } else if (dpi >= thresholds.acceptable) {
+    rating = 'acceptable';
+    level = '尚可';
+    color = '#eab308'; // yellow
+    description = '正常观看距离可接受';
+    recommendation = '可以打印，注意观看距离';
+  } else if (dpi >= thresholds.poor) {
+    rating = 'poor';
+    level = '较差';
+    color = '#f97316'; // orange
+    description = '仅适合远距离观看';
+    recommendation = '不建议近距离观看';
+  } else {
+    rating = 'very-poor';
+    level = '很差';
+    color = '#ef4444'; // red
+    description = '像素颗粒明显，不推荐';
+    recommendation = '强烈不建议打印此尺寸';
+  }
+  
+  return {
+    rating,
+    level,
+    color,
+    description,
+    recommendation,
+    dpi: Math.round(dpi * 10) / 10
+  };
+}
+
+/**
+ * Calculate recommended print sizes for different quality levels
+ */
+function recommendSizes(imageWidth, imageHeight, viewingDistance = 'close') {
+  const thresholds = QUALITY_THRESHOLDS[viewingDistance] || QUALITY_THRESHOLDS.close;
+  const recommendations = [];
+  
+  // Calculate max size for each quality level
+  const levels = [
+    { name: '优秀', dpi: thresholds.excellent, rating: 'excellent' },
+    { name: '良好', dpi: thresholds.good, rating: 'good' },
+    { name: '尚可', dpi: thresholds.acceptable, rating: 'acceptable' }
+  ];
+  
+  levels.forEach(levelInfo => {
+    const maxWidthInches = imageWidth / levelInfo.dpi;
+    const maxHeightInches = imageHeight / levelInfo.dpi;
+    
+    recommendations.push({
+      level: levelInfo.name,
+      rating: levelInfo.rating,
+      targetDPI: levelInfo.dpi,
+      maxWidthInches: Math.round(maxWidthInches * 100) / 100,
+      maxHeightInches: Math.round(maxHeightInches * 100) / 100,
+      maxWidthCm: Math.round(maxWidthInches * CM_PER_INCH * 10) / 10,
+      maxHeightCm: Math.round(maxHeightInches * CM_PER_INCH * 10) / 10
+    });
+  });
+  
+  return recommendations;
+}
+
+/**
+ * Find closest standard print size
+ */
+function findClosestStandardSize(widthInches, heightInches) {
+  let closest = null;
+  let minDistance = Infinity;
+  
+  STANDARD_SIZES.forEach(size => {
+    // Try both orientations
+    const distances = [
+      Math.sqrt(Math.pow(size.width - widthInches, 2) + Math.pow(size.height - heightInches, 2)),
+      Math.sqrt(Math.pow(size.height - widthInches, 2) + Math.pow(size.width - heightInches, 2))
+    ];
+    
+    const distance = Math.min(...distances);
+    
+    if (distance < minDistance) {
+      minDistance = distance;
+      const isRotated = distances[1] < distances[0];
+      closest = {
+        name: size.name,
+        width: isRotated ? size.height : size.width,
+        height: isRotated ? size.width : size.height,
+        isRotated,
+        distance: Math.round(distance * 100) / 100
+      };
+    }
+  });
+  
+  return closest;
+}
+
+/**
+ * Check if aspect ratios match
+ */
+function checkAspectRatio(imageWidth, imageHeight, printWidth, printHeight) {
+  const imageRatio = imageWidth / imageHeight;
+  const printRatio = printWidth / printHeight;
+  const ratioDiff = Math.abs(imageRatio - printRatio);
+  
+  // Allow 1% tolerance
+  const isMatch = ratioDiff / imageRatio < 0.01;
+  
+  return {
+    imageRatio: Math.round(imageRatio * 1000) / 1000,
+    printRatio: Math.round(printRatio * 1000) / 1000,
+    isMatch,
+    needsCropping: !isMatch && imageRatio > printRatio,
+    needsPadding: !isMatch && imageRatio < printRatio
+  };
+}
+
+/**
+ * Main calculation function
+ */
+function calculate(params) {
+  const {
+    imageWidth,
+    imageHeight,
+    printWidth,
+    printHeight,
+    unit = 'in',
+    viewingDistance = 'close'
+  } = params;
+  
+  // Validate inputs - check for undefined/null, not falsy (0 is falsy but valid for error message)
+  if (imageWidth === undefined || imageHeight === undefined || 
+      printWidth === undefined || printHeight === undefined) {
+    throw new Error('缺少必要的输入参数');
+  }
+  
+  if (imageWidth <= 0 || imageHeight <= 0 || printWidth <= 0 || printHeight <= 0) {
+    throw new Error('所有尺寸必须为正数');
+  }
+  
+  if (imageWidth < 10 || imageHeight < 10) {
+    throw new Error('图片尺寸过小（最小10×10像素）');
+  }
+  
+  if (imageWidth > 100000 || imageHeight > 100000) {
+    throw new Error('图片尺寸过大（最大100000×100000像素）');
+  }
+  
+  // Calculate DPI
+  const dpiResult = calculateDPI(imageWidth, imageHeight, printWidth, printHeight, unit);
+  
+  // Assess quality
+  const quality = assessQuality(dpiResult.effectiveDPI, viewingDistance);
+  
+  // Get recommendations
+  const recommendations = recommendSizes(imageWidth, imageHeight, viewingDistance);
+  
+  // Check aspect ratio
+  const aspectRatio = checkAspectRatio(
+    imageWidth, 
+    imageHeight, 
+    dpiResult.printWidthInches, 
+    dpiResult.printHeightInches
+  );
+  
+  // Find closest standard size
+  const closestSize = findClosestStandardSize(
+    dpiResult.printWidthInches, 
+    dpiResult.printHeightInches
+  );
+  
+  return {
+    input: {
+      imageWidth,
+      imageHeight,
+      printWidth,
+      printHeight,
+      unit,
+      viewingDistance
+    },
+    dpi: dpiResult,
+    quality,
+    recommendations,
+    aspectRatio,
+    closestSize,
+    summary: {
+      canPrint: quality.rating !== 'very-poor',
+      needsAdjustment: !aspectRatio.isMatch || quality.rating === 'poor' || quality.rating === 'very-poor'
+    }
+  };
+}
+
+/**
+ * Get default example scenario
+ */
+function getDefaultScenario() {
+  return {
+    imageWidth: 4000,
+    imageHeight: 3000,
+    printWidth: 8,
+    printHeight: 6,
+    unit: 'in',
+    viewingDistance: 'close'
+  };
+}
+
+// Export for Node.js (testing) and browser
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    calculate,
+    calculateDPI,
+    assessQuality,
+    recommendSizes,
+    findClosestStandardSize,
+    checkAspectRatio,
+    convertUnits,
+    getDefaultScenario,
+    QUALITY_THRESHOLDS,
+    STANDARD_SIZES,
+    CM_PER_INCH
+  };
+}
+
+
+// Make core functions available globally
+if (typeof window !== 'undefined') {
+  window.AppCore = {
+    calculate,
+    calculateDPI,
+    assessQuality,
+    recommendSizes,
+    findClosestStandardSize,
+    checkAspectRatio,
+    convertUnits,
+    getDefaultScenario,
+    QUALITY_THRESHOLDS,
+    STANDARD_SIZES,
+    CM_PER_INCH
+  };
+}
+</script>
+  <script>
+// UI layer
+/**
+ * 清晰度卡 - UI layer
+ * Handles user interactions and result display
+ */
+
+// Global state
+let currentResult = null;
+
+// Initialize when DOM is ready
+document.addEventListener('DOMContentLoaded', () => {
+  // Load default scenario
+  loadDefault();
+  
+  // Add event listeners for real-time calculation
+  const inputs = ['imageWidth', 'imageHeight', 'printWidth', 'printHeight', 'unit'];
+  inputs.forEach(id => {
+    document.getElementById(id).addEventListener('input', calculate);
+  });
+  
+  // Radio buttons for viewing distance
+  document.querySelectorAll('input[name="viewingDistance"]').forEach(radio => {
+    radio.addEventListener('change', calculate);
+  });
+  
+  // Try to restore saved state
+  const saved = localStorage.getItem('clarity-card-state');
+  if (saved) {
+    try {
+      const state = JSON.parse(saved);
+      restoreInputs(state);
+      calculate();
+    } catch (e) {
+      console.error('Failed to restore state:', e);
+    }
+  }
+});
+
+function getInputs() {
+  return {
+    imageWidth: parseInt(document.getElementById('imageWidth').value) || 0,
+    imageHeight: parseInt(document.getElementById('imageHeight').value) || 0,
+    printWidth: parseFloat(document.getElementById('printWidth').value) || 0,
+    printHeight: parseFloat(document.getElementById('printHeight').value) || 0,
+    unit: document.getElementById('unit').value,
+    viewingDistance: document.querySelector('input[name="viewingDistance"]:checked').value
+  };
+}
+
+function restoreInputs(state) {
+  document.getElementById('imageWidth').value = state.imageWidth || '';
+  document.getElementById('imageHeight').value = state.imageHeight || '';
+  document.getElementById('printWidth').value = state.printWidth || '';
+  document.getElementById('printHeight').value = state.printHeight || '';
+  document.getElementById('unit').value = state.unit || 'in';
+  
+  const viewingRadio = document.getElementById(state.viewingDistance || 'close');
+  if (viewingRadio) viewingRadio.checked = true;
+}
+
+function calculate() {
+  const inputs = getInputs();
+  
+  // Hide error and results initially
+  document.getElementById('errorDisplay').style.display = 'none';
+  document.getElementById('resultsSection').style.display = 'none';
+  
+  // Check if we have all inputs
+  if (!inputs.imageWidth || !inputs.imageHeight || 
+      !inputs.printWidth || !inputs.printHeight) {
+    return; // Wait for all inputs
+  }
+  
+  try {
+    // Calculate using core module
+    if (typeof window.AppCore !== 'undefined') {
+      currentResult = window.AppCore.calculate(inputs);
+    } else {
+      currentResult = calculate(inputs);
+    }
+    
+    // Display results
+    displayResults(currentResult);
+    
+    // Show results section
+    document.getElementById('resultsSection').style.display = 'block';
+  } catch (error) {
+    // Display error
+    const errorDiv = document.getElementById('errorDisplay');
+    errorDiv.textContent = error.message;
+    errorDiv.style.display = 'block';
+    currentResult = null;
+  }
+}
+
+function displayResults(result) {
+  // Display DPI values
+  document.getElementById('dpiWidth').textContent = result.dpi.dpiWidth;
+  document.getElementById('dpiHeight').textContent = result.dpi.dpiHeight;
+  document.getElementById('effectiveDPI').textContent = result.dpi.effectiveDPI;
+  
+  // Display quality assessment
+  const qualityBanner = document.getElementById('qualityBanner');
+  qualityBanner.style.borderLeftColor = result.quality.color;
+  
+  const qualityLevel = document.getElementById('qualityLevel');
+  qualityLevel.textContent = result.quality.level;
+  qualityLevel.style.color = result.quality.color;
+  
+  document.getElementById('qualityDescription').textContent = result.quality.description;
+  document.getElementById('qualityRecommendation').textContent = result.quality.recommendation;
+  
+  // Display recommendations
+  const tbody = document.getElementById('recommendationsBody');
+  tbody.innerHTML = '';
+  
+  const unit = result.input.unit;
+  result.recommendations.forEach(rec => {
+    const row = tbody.insertRow();
+    row.innerHTML = `
+      <td><strong>${rec.level}</strong></td>
+      <td>${unit === 'in' ? rec.maxWidthInches + ' in' : rec.maxWidthCm + ' cm'}</td>
+      <td>${unit === 'in' ? rec.maxHeightInches + ' in' : rec.maxHeightCm + ' cm'}</td>
+      <td>${rec.targetDPI} DPI</td>
+    `;
+  });
+  
+  // Display info box if needed
+  const infoBox = document.getElementById('infoBox');
+  if (!result.aspectRatio.isMatch) {
+    let message = '<strong>宽高比提示：</strong>';
+    if (result.aspectRatio.needsCropping) {
+      message += '图片宽高比大于打印尺寸，打印时需要裁切左右两侧';
+    } else if (result.aspectRatio.needsPadding) {
+      message += '图片宽高比小于打印尺寸，打印时会有上下留白';
+    }
+    
+    if (result.closestSize && result.closestSize.distance > 0.5) {
+      message += `<br>建议：距离 ${result.closestSize.name} (${result.closestSize.width}×${result.closestSize.height} 英寸) 较近`;
+    }
+    
+    infoBox.innerHTML = message;
+    infoBox.style.display = 'block';
+  } else {
+    infoBox.style.display = 'none';
+  }
+}
+
+function loadDefault() {
+  if (typeof getDefaultScenario !== 'undefined') {
+    const defaults = getDefaultScenario();
+    restoreInputs(defaults);
+    calculate();
+  } else if (typeof window.AppCore !== 'undefined' && typeof window.AppCore.getDefaultScenario !== 'undefined') {
+    const defaults = window.AppCore.getDefaultScenario();
+    restoreInputs(defaults);
+    calculate();
+  }
+}
+
+function saveState() {
+  const inputs = getInputs();
+  localStorage.setItem('clarity-card-state', JSON.stringify(inputs));
+  alert('当前状态已保存');
+}
+
+function restoreState() {
+  const saved = localStorage.getItem('clarity-card-state');
+  if (saved) {
+    try {
+      const state = JSON.parse(saved);
+      restoreInputs(state);
+      calculate();
+      alert('已恢复保存的状态');
+    } catch (e) {
+      alert('恢复失败：' + e.message);
+    }
+  } else {
+    alert('没有找到保存的状态');
+  }
+}
+
+function exportCSV() {
+  if (!currentResult) {
+    alert('请先进行计算');
+    return;
+  }
+  
+  const lines = [];
+  lines.push('清晰度卡计算结果');
+  lines.push('');
+  lines.push('输入参数');
+  lines.push(`图片尺寸,${currentResult.input.imageWidth}×${currentResult.input.imageHeight} 像素`);
+  lines.push(`打印尺寸,${currentResult.input.printWidth}×${currentResult.input.printHeight} ${currentResult.input.unit}`);
+  lines.push(`观看距离,${currentResult.input.viewingDistance}`);
+  lines.push('');
+  lines.push('DPI 计算结果');
+  lines.push(`宽度 DPI,${currentResult.dpi.dpiWidth}`);
+  lines.push(`高度 DPI,${currentResult.dpi.dpiHeight}`);
+  lines.push(`有效 DPI,${currentResult.dpi.effectiveDPI}`);
+  lines.push('');
+  lines.push('质量评估');
+  lines.push(`质量等级,${currentResult.quality.level}`);
+  lines.push(`描述,${currentResult.quality.description}`);
+  lines.push(`建议,${currentResult.quality.recommendation}`);
+  lines.push('');
+  lines.push('推荐打印尺寸');
+  lines.push('质量等级,最大宽度(in),最大高度(in),最大宽度(cm),最大高度(cm),目标DPI');
+  
+  currentResult.recommendations.forEach(rec => {
+    lines.push(`${rec.level},${rec.maxWidthInches},${rec.maxHeightInches},${rec.maxWidthCm},${rec.maxHeightCm},${rec.targetDPI}`);
+  });
+  
+  downloadFile(lines.join('\n'), 'clarity-card-result.csv', 'text/csv;charset=utf-8');
+}
+
+function exportMarkdown() {
+  if (!currentResult) {
+    alert('请先进行计算');
+    return;
+  }
+  
+  const lines = [];
+  lines.push('# 清晰度卡计算结果');
+  lines.push('');
+  lines.push('## 输入参数');
+  lines.push(`- 图片尺寸：${currentResult.input.imageWidth}×${currentResult.input.imageHeight} 像素`);
+  lines.push(`- 打印尺寸：${currentResult.input.printWidth}×${currentResult.input.printHeight} ${currentResult.input.unit}`);
+  lines.push(`- 观看距离：${currentResult.input.viewingDistance}`);
+  lines.push('');
+  lines.push('## DPI 计算结果');
+  lines.push(`- 宽度 DPI：**${currentResult.dpi.dpiWidth}**`);
+  lines.push(`- 高度 DPI：**${currentResult.dpi.dpiHeight}**`);
+  lines.push(`- 有效 DPI：**${currentResult.dpi.effectiveDPI}**`);
+  lines.push('');
+  lines.push('## 质量评估');
+  lines.push(`- 质量等级：**${currentResult.quality.level}**`);
+  lines.push(`- 描述：${currentResult.quality.description}`);
+  lines.push(`- 建议：${currentResult.quality.recommendation}`);
+  lines.push('');
+  lines.push('## 推荐打印尺寸');
+  lines.push('');
+  lines.push('| 质量等级 | 最大宽度(in) | 最大高度(in) | 最大宽度(cm) | 最大高度(cm) | 目标DPI |');
+  lines.push('|----------|-------------|-------------|-------------|-------------|---------|');
+  
+  currentResult.recommendations.forEach(rec => {
+    lines.push(`| ${rec.level} | ${rec.maxWidthInches} | ${rec.maxHeightInches} | ${rec.maxWidthCm} | ${rec.maxHeightCm} | ${rec.targetDPI} |`);
+  });
+  
+  lines.push('');
+  lines.push('---');
+  lines.push('*由清晰度卡生成*');
+  
+  downloadFile(lines.join('\n'), 'clarity-card-result.md', 'text/markdown;charset=utf-8');
+}
+
+function exportJSON() {
+  if (!currentResult) {
+    alert('请先进行计算');
+    return;
+  }
+  
+  const json = JSON.stringify(currentResult, null, 2);
+  downloadFile(json, 'clarity-card-result.json', 'application/json;charset=utf-8');
+}
+
+function downloadFile(content, filename, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// Export for browser console access
+
+function exportPNG() {
+  if (!currentResult) {
+    alert('请先进行计算');
+    return;
+  }
+  
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = 1350;
+  const ctx = canvas.getContext('2d');
+  
+  const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  gradient.addColorStop(0, '#667eea');
+  gradient.addColorStop(1, '#764ba2');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  
+  ctx.fillStyle = 'white';
+  ctx.fillRect(40, 100, canvas.width - 80, canvas.height - 200);
+  
+  ctx.fillStyle = 'white';
+  ctx.font = 'bold 48px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('清晰度卡', canvas.width / 2, 70);
+  
+  let y = 200;
+  const leftMargin = 100;
+  
+  ctx.fillStyle = '#1f2937';
+  ctx.textAlign = 'left';
+  ctx.font = 'bold 32px sans-serif';
+  ctx.fillText('输入参数', leftMargin, y);
+  y += 50;
+  
+  ctx.font = '24px sans-serif';
+  ctx.fillStyle = '#6b7280';
+  ctx.fillText(`图片: ${currentResult.input.imageWidth}×${currentResult.input.imageHeight} 像素`, leftMargin, y);
+  y += 40;
+  ctx.fillText(`打印: ${currentResult.input.printWidth}×${currentResult.input.printHeight} ${currentResult.input.unit}`, leftMargin, y);
+  y += 70;
+  
+  ctx.fillStyle = '#1f2937';
+  ctx.font = 'bold 32px sans-serif';
+  ctx.fillText('DPI 计算结果', leftMargin, y);
+  y += 50;
+  
+  const boxWidth = 280;
+  const boxHeight = 120;
+  const spacing = 20;
+  
+  ['宽度', '高度', '有效'].forEach((label, i) => {
+    const x = leftMargin + i * (boxWidth + spacing);
+    ctx.fillStyle = '#f3f4f6';
+    ctx.fillRect(x, y, boxWidth, boxHeight);
+    ctx.fillStyle = '#6b7280';
+    ctx.font = '20px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(label + ' DPI', x + boxWidth / 2, y + 35);
+    ctx.fillStyle = '#1f2937';
+    ctx.font = 'bold 40px sans-serif';
+    const values = [currentResult.dpi.dpiWidth, currentResult.dpi.dpiHeight, currentResult.dpi.effectiveDPI];
+    ctx.fillText(String(values[i]), x + boxWidth / 2, y + 85);
+  });
+  
+  y += boxHeight + 70;
+  ctx.textAlign = 'left';
+  
+  ctx.fillStyle = '#1f2937';
+  ctx.font = 'bold 32px sans-serif';
+  ctx.fillText('质量评估', leftMargin, y);
+  y += 50;
+  
+  ctx.fillStyle = currentResult.quality.color;
+  ctx.font = 'bold 56px sans-serif';
+  ctx.fillText(currentResult.quality.level, leftMargin, y);
+  y += 60;
+  
+  ctx.fillStyle = '#6b7280';
+  ctx.font = '24px sans-serif';
+  ctx.fillText(currentResult.quality.description, leftMargin, y);
+  y += 50;
+  ctx.fillText(currentResult.quality.recommendation, leftMargin, y);
+  
+  y = canvas.height - 80;
+  ctx.fillStyle = '#9ca3af';
+  ctx.font = '18px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('清晰度卡 v1.0.0 | 虚构示例数据仅供演示', canvas.width / 2, y);
+  
+  canvas.toBlob((blob) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'clarity-card-result.png';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 'image/png');
+}
+
+// Export for browser console access
+window.ClarityCard = {
+  calculate,
+  loadDefault,
+  saveState,
+  restoreState,
+  exportCSV,
+  exportMarkdown,
+  exportPNG,
+  exportJSON,
+  getCurrentResult: () => currentResult
+};
+
+</script>
+</body>
+</html>
